@@ -1,14 +1,9 @@
 package com.bibliotech.bibliotech.model;
 
-import jakarta.persistence.OneToMany;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import jakarta.persistence.*;
+import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.List;
 import java.time.Instant;
@@ -17,16 +12,20 @@ import java.time.Instant;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Document(collection = "authors")
+@Entity
+@EntityListeners(org.springframework.data.jpa.domain.support.AuditingEntityListener.class)
 public class Author {
-    @Id
-    private String id;
+
+    @jakarta.persistence.Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     private String name;
 
     private String biography;
 
     @CreatedDate
+    @Column(updatable = false)
     private Instant createdAt;
 
     @LastModifiedDate
@@ -34,7 +33,4 @@ public class Author {
 
     @OneToMany(mappedBy = "author")
     private List<Book> books;
-
 }
-
-

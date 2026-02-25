@@ -1,17 +1,10 @@
 package com.bibliotech.bibliotech.model;
 
-
-
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import jakarta.persistence.*;
+import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.mongodb.core.index.Indexed;
-import org.springframework.data.mongodb.core.mapping.DBRef;
-import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -20,25 +13,31 @@ import java.time.LocalDate;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Document(collection = "borrowings")
+@Entity
+@EntityListeners(AuditingEntityListener.class)
 public class Borrowing {
-    @Id
-    private String id;
 
-    @DBRef
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    // Relation vers Book
+    @ManyToOne
+    @JoinColumn(name = "book_id", nullable = false)
     private Book book;
 
-    @DBRef
+    // Juste un champ simple (pas une relation)
     private Long userId;
 
     private LocalDate borrowDate;
 
     private LocalDate returnDate;
 
-    @Indexed
+    @Enumerated(EnumType.STRING)
     private BorrowingStatus status;
 
     @CreatedDate
+    @Column(updatable = false)
     private Instant createdAt;
 
     @LastModifiedDate
